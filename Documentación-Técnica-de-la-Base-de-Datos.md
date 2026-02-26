@@ -1,5 +1,4 @@
 
-# 🗄️ Documentación Técnica de la Base de Datos
 
 El sistema utiliza una arquitectura de base de datos relacional para gestionar la seguridad, la persistencia temporal de los datos fiscales (24 horas) y el seguimiento de lotes masivos de hasta 2000 registros.
 La base de datos debe contar con una estructura que permita búsquedas rápidas por ID y una limpieza automática eficiente.
