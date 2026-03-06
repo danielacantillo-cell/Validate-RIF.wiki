@@ -1,107 +1,96 @@
 
- RIF  Validator API (SENIAT + Mistral OCR)
+---
 
-##  Descripción
-Esta API es una solución robusta para la validación y extracción masiva de datos fiscales en Venezuela. Permite verificar la validez matemática del RIF (Registro de Información Fiscal) y realizar scraping automatizado en el portal del **SENIAT**, utilizando Inteligencia Artificial (**Mistral OCR**) para resolver captchas de forma precisa.
+# Documentación Técnica: RIF Validator API (SENIAT + Mistral OCR)
 
-El sistema está diseñado para manejar cargas masivas de hasta **2000 registros** por lote, garantizando la privacidad de los datos mediante una política de **persistencia temporal de 24 horas**.
+## 1. Descripción General
+Esta API es una solución robusta para la validación y extracción masiva de datos fiscales en Venezuela. Permite verificar la validez matemática del RIF (Registro de Información Fiscal) y realizar scraping automatizado en el portal del SENIAT, utilizando **Mistral OCR** (Inteligencia Artificial) para resolver captchas de forma precisa.
+
+El sistema está diseñado para manejar cargas masivas de hasta **2000 registros por lote**, garantizando la integridad mediante persistencia incremental y seguridad mediante middleware de API Key.
 
 ---
 
-##  Arquitectura del Sistema
+## 2. Arquitectura y Diagrama de Flujo
+El sistema utiliza una arquitectura asíncrona basada en tareas de fondo (Background Tasks) para no bloquear al usuario durante el procesamiento de lotes grandes.
 
-El proyecto sigue una arquitectura de microservicio orientada a procesos asíncronos:
-
-1.  **Capa de Entrada (API REST):** Construida con **FastAPI**, encargada de la seguridad (X-API-KEY), validación de esquemas JSON y gestión de endpoints.
-2.  **Capa de Lógica (Servicios):**
-    *   **Validador Matemático:** Algoritmo basado en Módulo 11 para verificar el Dígito Verificador (DV).
-    *   **Motor de Extracción:** Cliente HTTP que gestiona sesiones con el SENIAT y coordina con Mistral AI para la resolución de captchas.
-3.  **Capa de Persistencia:** Base de datos **PostgreSQL** que almacena lotes e ítems con borrado automático programado.
-4.  **Procesamiento Asíncrono:** Gestión de tareas en segundo plano para procesar lotes masivos sin bloquear la respuesta al usuario.
-
----
-
-##  Stack Tecnológico
-
-*   **Lenguaje:** Python 3.9+
-*   **Framework API:** FastAPI / Uvicorn
-*   **Base de Datos:** PostgreSQL
-*   **OCR (IA):** Mistral AI (`mistral-ocr-latest`)
-*   **Web Scraping:** Requests + BeautifulSoup4
-*   **Gestión de Datos:** Pandas + OpenPyXL (Excel/CSV)
-
----
-
-## Endpoints Principales
-
-| Método | Endpoint | Descripción | Formato Salida |
-| :--- | :--- | :--- | :--- |
-| `POST` | `/v1/validar` | Validación matemática inmediata. | Excel (.xlsx) |
-| `POST` | `/v1/extraer` | Inicia extracción en SENIAT (Asíncrono). | JSON (ID Lote) |
-| `GET` | `/v1/consultar/{id}` | Consulta estatus y progreso del lote. | JSON (Resumen) |
-| `GET` | `/v1/descargar/{id}` | Descarga de resultados finalizados. | CSV |
-
----
-
-##  Reglas de Negocio Críticas
-
-1. **Formato Estricto:** No se aceptan RIFs con guiones (`-`). El sistema arroja un error `400 Bad Request` inmediato si detecta caracteres no alfanuméricos.
-2. **Seguridad:** Todas las peticiones deben incluir el header `X-API-KEY`. Las llaves se validan contra la tabla de `usuarios` en la base de datos.
-3. **Persistencia Temporal:** Toda la información fiscal extraída se elimina automáticamente de la base de datos **24 horas** después de la creación del lote para proteger la privacidad.
-4. **Resiliencia OCR:** El sistema realiza hasta **5 intentos** de resolución de captcha antes de marcar un ítem como error.
-
----
-
-## 📂 Estructura del Proyecto
-
-```text
-/
-├── app/
-│   ├── api/            # Controladores y Endpoints
-│   ├── core/           # Configuración (.env) y Seguridad
-│   ├── db/             # Modelos y Sesión de Base de Datos
-│   ├── services/       # Lógica (RIF Math, Seniat Scraper)
-│   ├── schemas/        # Modelos Pydantic (JSON Validation)
-│   └── main.py         # Punto de entrada de la aplicación
-├── docs/               # Documentación detallada (DB, API)
-├── .env.example        # Plantilla de variables de entorno
-├── requirements.txt    # Dependencias del proyecto
-└── Dockerfile          # Empaquetado para despliegue
+```mermaid
+graph TD
+    A[Cliente / n8n] -->|POST + X-API-KEY| B(FastAPI Middleware)
+    B -->|Valida| C{¿Contrato OK?}
+    C -->|No| D[400 Bad Request]
+    C -->|Sí| E[Generar batch_id & Guardar DB]
+    E --> F[Respuesta 202 Accepted]
+    E --> G[Worker Background Tasks]
+    G --> H[Mistral OCR: Resuelve Captcha]
+    H --> I[Scraping SENIAT]
+    I --> J[Guardado Incremental DB]
+    J --> K[Finalizar Lote]
 ```
 
 ---
 
-## Instalación y Despliegue Rápido
+## 3. Configuración del Entorno
+La configuración se gestiona mediante variables de entorno para garantizar la seguridad (Hardening).
 
-### 1. Clonar y Configurar
-```bash
-git clone https://github.com/tu-usuario/rif-validator-api.git
-cd rif-validator-api
-cp .env.example .env
-```
-
-### 2. Configurar Variables de Entorno (.env)
-```env
-API_KEY=tu_token_seguro
-MISTRAL_API_KEY=tu_llave_mistral
-DB_URL=postgresql://user:pass@localhost/rif_validator_db
-```
-
-### 3. Ejecutar con Docker
-```bash
-docker-compose up --build
-```
-*El servicio estará disponible en `http://localhost:8000` con documentación interactiva en `/docs`.*
+| Variable | Descripción | Valor Ejemplo |
+| :--- | :--- | :--- |
+| `FASTAPI_API_KEY` | Token para el middleware de seguridad | `sk_live_...` |
+| `MISTRAL_API_KEY` | API Key para Mistral AI OCR | `ftG8Ibun...` |
+| `MAX_CONCURRENCY` | Límite de hilos simultáneos (Rate Limit) | `5` |
+| `DB_URL` | Conexión asíncrona a PostgreSQL | `postgresql+asyncpg://...` |
 
 ---
 
-## Diccionario de Estados de Lote
+## 4. Especificación de Endpoints y Contratos
 
-* **PROCESANDO:** El sistema está resolviendo captchas y extrayendo data.
-* **FINALIZADO:** Todos los registros han sido procesados (éxito o error).
-* **ERROR:** Fallo crítico en el procesamiento del lote.
+### Autenticación
+Todas las peticiones deben incluir el header:
+`X-API-KEY: <tu_token_seguro>`
+
+### Endpoints Principales
+
+| Método | Endpoint | Función | Salida |
+| :---   | :--- | :--- | :--- |
+|`POST`  | `/v1/validar`|	Validación matemática inmediata |  `200 OK` (JSON) |
+| `POST` | `/v1/extraer` | Inicia procesamiento de lote masivo | `202 Accepted` + `id_lote` |
+| `GET`  | `/v1/consultar/{id}` | Métricas de progreso y estatus | `200 OK` (JSON) |
+| `GET`  | `/v1/consultar/{id}/resultados` | Obtiene la data fiscal extraída | `200 OK` (JSON) |
+
+### Manejo de Errores Estándar (DoD)
+El sistema responde con códigos HTTP estándar y un cuerpo informativo:
+
+```json
+{
+  "code": "VALIDATION_ERROR",
+  "message": "Error en el campo 'items': El lote no puede exceder los 2000 registros.",
+  "detail": "Longitud de lista: 2500"
+}
+```
 
 ---
 
-## Licencia y Uso
-Este sistema está diseñado para uso administrativo y fiscal. El uso de este software para scraping masivo debe cumplir con los términos y condiciones del portal fuente (SENIAT).
+## 5. Integración OCR y Resiliencia
+El sistema integra **Mistral OCR** (`mistral-ocr-latest`) para la resolución de captchas, aplicando técnicas de resiliencia:
+
+*   **Estrategia de Reintentos:** Si el portal del SENIAT rechaza el captcha, el sistema aplica un **Exponential Backoff** (esperas de 2s, 4s, 8s, 16s) hasta un máximo de 5 intentos por ítem.
+*   **Rate Limit:** Controlado mediante un semáforo asíncrono para evitar el bloqueo de la IP del servidor.
+*   **Parsing:** El output HTML del SENIAT se procesa mediante BeautifulSoup para extraer: Nombre/Razón Social, Firma Personal, Actividad Económica y Condición.
+
+---
+
+## 6. Procesamiento Batch (Worker)
+El procesamiento se realiza de forma incremental para asegurar que no se pierdan datos en caso de fallo crítico.
+
+*   **Batch ID:** Cada solicitud genera un UUID único para trazabilidad.
+*   **Persistencia Incremental:** Cada RIF procesado se guarda inmediatamente en la tabla `items_rif`, actualizando el contador de éxito o error.
+*   **Métricas:** El endpoint de consulta devuelve el porcentaje de progreso calculado en tiempo real:
+    `Progreso % = (Completados + Fallidos) / Total`
+
+---
+
+## 7. Automatización con n8n
+El sistema está diseñado para interactuar con dos flujos de trabajo en n8n:
+1.  **Workflow de Ingesta:** Transforma archivos Excel/CSV en JSON y dispara la API.
+2.  **Workflow de Polling:** Consulta el estado del lote recursivamente y maneja notificaciones de error si el tiempo de procesamiento excede los límites (Timeout).
+
+---
