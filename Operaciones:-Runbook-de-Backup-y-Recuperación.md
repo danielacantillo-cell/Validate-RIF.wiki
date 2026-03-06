@@ -56,12 +56,4 @@ Este método se ejecuta mediante el script `gestionar_n8n.bat` (solo en Windows)
 *   **Almacenamiento Seguro:** Los archivos de backup deben almacenarse en un lugar seguro, preferiblemente cifrados.
 *   **Acceso Restringido:** Limitar el acceso a los archivos de backup solo a personal autorizado.
 *   **Rotación de Backups:** Implementar una política de rotación para evitar la acumulación excesiva de backups.
-
-## 7. Evidencia de Pruebas de Restauración
-| Fecha de Prueba | Responsable | Resultado | Observaciones |
-| :--- | :--- | :--- | :--- |
-| 2026-03-06 | Daniela Cantillo | Éxito | Se verificó la integridad de los datos y el correcto funcionamiento de la API y n8n. |
-
 ---
-
-Este Runbook proporciona una guía clara y concisa para realizar backups y restauraciones. Recuerda actualizar este documento con cualquier cambio en la infraestructura o configuración del sistema.
