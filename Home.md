@@ -1,15 +1,10 @@
 --
-
 # RIF Automation Hub> **Solución Integral de Validación, Extracción y Automatización Fiscal**  
-
-Bienvenido a la central de documentación del ecosistema **RIF Automation**. Este proyecto combina Inteligencia Artificial, Scraping de alta disponibilidad y orquestación de flujos para transformar procesos fiscales manuales en flujos de trabajo autónomos y seguros
+Bienvenido a la central de documentación del ecosistema **RIF Automation**. Este proyecto combina Inteligencia Artificial, Scraping de alta disponibilidad y orquestación de flujos para transformar procesos fiscales manuales en flujos de trabajo autónomos y seguros.
 ---
-
 ## Mapa de DocumentaciónHaz clic en los enlaces para navegar por las secciones:
-
 | **Arquitectura y Core** | **Datos y Flujos** | **Manuales y Ops** || :--- | :--- | :--- || [[Documentación Técnica RIF Validator API]] | [[Documentación Técnica de la Base de Datos]] | [[Manual de Usuario]] || [[Seguridad y Hardening]] | [[Automatización: Workflows de n8n]] | [[Operaciones: Runbook de Backup y Recuperación]] |
 ---
-
 ## Pilares del SistemaEste ecosistema se basa en tres pilares fundamentales para garantizar la eficiencia operativa:
 * **Validación Inteligente:** Algoritmos matemáticos (Módulo 11) que filtran errores antes de procesar, ahorrando recursos de servidor.* **Inteligencia Artificial:** Implementación de **Mistral OCR** para la resolución de captchas del SENIAT con una tasa de éxito superior al 95%.* **Privacidad por Diseño:** Persistencia temporal de datos (24h) y aislamiento de infraestructura mediante Docker.
 ---
