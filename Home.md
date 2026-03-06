@@ -13,7 +13,7 @@ Haz clic en los enlaces para navegar por las secciones:
 
 | 🏗️ **Arquitectura y Core** | 📊 **Datos y Flujos** | 🛠️ **Manuales y Ops** |
 | :--- | :--- | :--- |
-| 📘 [[Documentación Técnica RIF Validator API]] | 🗄️ [[Documentación Técnica de la Base de Datos]] | 📖 [[Manual de Usuario]] |
+| 📘 [[Documentación Técnica  RIF  Validator API]] | 🗄️ [[Documentación Técnica de la Base de Datos]] | 📖 [[Manual de Usuario]] |
 | 🛡️ [[Seguridad y Hardening]] | 🔄 [[Automatización: Workflows de n8n]] | 💾 [[Operaciones: Runbook de Backup y Recuperación]] |
 
 ---
